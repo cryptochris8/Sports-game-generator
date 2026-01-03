@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Athlete Domains - Branding Preview</title>
+
+  <!-- Theme and Components -->
+  <link rel="stylesheet" href="branding/theme.css">
+  <link rel="stylesheet" href="components/components.css">
+  <link rel="stylesheet" href="mobile/mobile-controls.css">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--ad-gradient-bg);
+      font-family: var(--ad-font-body);
+      color: var(--ad-white);
+      overflow-x: hidden;
+    }
+
+    .preview-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .preview-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .preview-header h1 {
+      font-family: var(--ad-font-display);
+      font-size: var(--ad-text-3xl);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+    }
+
+    .preview-header p {
+      font-size: var(--ad-text-lg);
+      color: var(--ad-white-subtle);
+    }
+
+    .preview-section {
+      margin-bottom: 60px;
+    }
+
+    .preview-section h2 {
+      font-family: var(--ad-font-heading);
+      font-size: var(--ad-text-xl);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .color-swatch {
+      height: 80px;
+      border-radius: var(--ad-radius-md);
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    .component-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .button-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .gradient-demo {
+      height: 120px;
+      border-radius: var(--ad-radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ad-font-display);
+      font-size: var(--ad-text-xl);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+
+    /* Force mobile controls visible for preview */
+    .ad-mobile-controls {
+      display: flex !important;
+      position: relative !important;
+      bottom: auto !important;
+      right: auto !important;
+    }
+
+    .animation-demo {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .animation-box {
+      width: 100px;
+      height: 100px;
+      background: var(--ad-gradient-primary);
+      border-radius: var(--ad-radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .notification-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 300px;
+    }
+
+    /* Demo notification (not animated away) */
+    .demo-notification {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      transform: none !important;
+      animation: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-container">
+
+    <!-- Header -->
+    <div class="preview-header">
+      <h1 class="ad-text-gradient">Athlete Domains</h1>
+      <p>Branding System Preview</p>
+    </div>
+
+    <!-- Gradient -->
+    <div class="preview-section">
+      <h2>Primary Gradient</h2>
+      <div class="gradient-demo" style="background: var(--ad-gradient-primary);">
+        Pregame Style
+      </div>
+      <div style="height: 20px;"></div>
+      <div class="gradient-demo" style="background: var(--ad-gradient-bg); height: 200px;">
+        Background Gradient
+      </div>
+    </div>
+
+    <!-- Colors -->
+    <div class="preview-section">
+      <h2>Color Palette</h2>
+      <div class="color-grid">
+        <div class="color-swatch" style="background: var(--ad-purple-dark);">Purple Dark</div>
+        <div class="color-swatch" style="background: var(--ad-purple);">Purple</div>
+        <div class="color-swatch" style="background: var(--ad-purple-light);">Purple Light</div>
+        <div class="color-swatch" style="background: var(--ad-magenta);">Magenta</div>
+        <div class="color-swatch" style="background: var(--ad-coral);">Coral</div>
+        <div class="color-swatch" style="background: var(--ad-orange);">Orange</div>
+        <div class="color-swatch" style="background: var(--ad-orange-light);">Orange Light</div>
+        <div class="color-swatch" style="background: var(--ad-navy);">Navy (Logo)</div>
+        <div class="color-swatch" style="background: var(--ad-gold);">Gold (Logo)</div>
+        <div class="color-swatch" style="background: var(--ad-success);">Success</div>
+        <div class="color-swatch" style="background: var(--ad-warning); color: #000;">Warning</div>
+        <div class="color-swatch" style="background: var(--ad-error);">Error</div>
+      </div>
+    </div>
+
+    <!-- Panels -->
+    <div class="preview-section">
+      <h2>Glass Panels</h2>
+      <div class="component-row">
+        <div class="ad-panel" style="padding: 20px; min-width: 200px;">
+          <div class="ad-score">
+            <span class="ad-score__label">Score</span>
+            <span class="ad-score__value">2,500</span>
+          </div>
+        </div>
+
+        <div class="ad-panel" style="padding: 20px; min-width: 150px;">
+          <div class="ad-timer">
+            <span class="ad-timer__label">Time</span>
+            <span class="ad-timer__value">45</span>
+          </div>
+        </div>
+
+        <div class="ad-panel" style="padding: 20px; min-width: 150px;">
+          <div class="ad-timer">
+            <span class="ad-timer__label">Time</span>
+            <span class="ad-timer__value ad-timer__value--warning">10</span>
+          </div>
+        </div>
+
+        <div class="ad-panel" style="padding: 20px; min-width: 150px;">
+          <div class="ad-timer">
+            <span class="ad-timer__label">Time</span>
+            <span class="ad-timer__value ad-timer__value--danger">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Combo -->
+    <div class="preview-section">
+      <h2>Combo Display</h2>
+      <div class="component-row">
+        <div class="ad-combo">
+          <span class="ad-combo__label">Combo</span>
+          <span class="ad-combo__value">x5</span>
+        </div>
+
+        <div class="ad-combo" style="--combo-level: 3;">
+          <span class="ad-combo__label">Combo</span>
+          <span class="ad-combo__value" style="font-size: 32px;">x10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="preview-section">
+      <h2>Leaderboard</h2>
+      <div class="ad-leaderboard" style="max-width: 350px;">
+        <div class="ad-leaderboard__title">Leaderboard</div>
+        <ul class="ad-leaderboard__list">
+          <li class="ad-leaderboard__item ad-leaderboard__item--first">
+            <span class="ad-leaderboard__rank">1</span>
+            <span class="ad-leaderboard__name">ProPlayer99</span>
+            <span class="ad-leaderboard__score">5,200</span>
+          </li>
+          <li class="ad-leaderboard__item ad-leaderboard__item--current">
+            <span class="ad-leaderboard__rank">2</span>
+            <span class="ad-leaderboard__name">You</span>
+            <span class="ad-leaderboard__score">2,500</span>
+          </li>
+          <li class="ad-leaderboard__item">
+            <span class="ad-leaderboard__rank">3</span>
+            <span class="ad-leaderboard__name">SportsKing</span>
+            <span class="ad-leaderboard__score">1,800</span>
+          </li>
+          <li class="ad-leaderboard__item">
+            <span class="ad-leaderboard__rank">4</span>
+            <span class="ad-leaderboard__name">Rookie42</span>
+            <span class="ad-leaderboard__score">950</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Power Bar -->
+    <div class="preview-section">
+      <h2>Power Bar</h2>
+      <div style="max-width: 400px; display: flex; flex-direction: column; gap: 20px;">
+        <div class="ad-power-bar ad-power-bar--low">
+          <div class="ad-power-bar__fill" style="width: 25%;"></div>
+          <span class="ad-power-bar__label">Low Power</span>
+        </div>
+
+        <div class="ad-power-bar ad-power-bar--medium">
+          <div class="ad-power-bar__fill" style="width: 50%;"></div>
+          <span class="ad-power-bar__label">Medium Power</span>
+        </div>
+
+        <div class="ad-power-bar ad-power-bar--high">
+          <div class="ad-power-bar__fill" style="width: 75%;"></div>
+          <span class="ad-power-bar__label">High Power</span>
+        </div>
+
+        <div class="ad-power-bar ad-power-bar--max">
+          <div class="ad-power-bar__fill" style="width: 100%;"></div>
+          <span class="ad-power-bar__label">MAX POWER!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="preview-section">
+      <h2>Notifications</h2>
+      <div class="notification-stack">
+        <div class="ad-notification ad-notification--success demo-notification" style="opacity: 1;">
+          GOAL! +100 pts
+        </div>
+        <div class="ad-notification ad-notification--error demo-notification" style="opacity: 1;">
+          MISSED!
+        </div>
+        <div class="ad-notification ad-notification--warning demo-notification" style="opacity: 1;">
+          10 seconds left!
+        </div>
+        <div class="ad-notification ad-notification--info demo-notification" style="opacity: 1;">
+          Power-up active!
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Buttons -->
+    <div class="preview-section">
+      <h2>Mobile Action Buttons</h2>
+      <div class="button-grid">
+        <div class="ad-mobile-controls">
+          <button class="ad-action-btn">
+            <span class="ad-action-btn__icon">🏀</span>
+            <span class="ad-action-btn__label">Shoot</span>
+          </button>
+        </div>
+
+        <div class="ad-mobile-controls">
+          <button class="ad-action-btn ad-action-btn--basketball">
+            <span class="ad-action-btn__icon">🏀</span>
+            <span class="ad-action-btn__label">Shoot</span>
+          </button>
+        </div>
+
+        <div class="ad-mobile-controls">
+          <button class="ad-action-btn ad-action-btn--football">
+            <span class="ad-action-btn__icon">🏈</span>
+            <span class="ad-action-btn__label">Throw</span>
+          </button>
+        </div>
+
+        <div class="ad-mobile-controls">
+          <button class="ad-action-btn ad-action-btn--soccer">
+            <span class="ad-action-btn__icon">⚽</span>
+            <span class="ad-action-btn__label">Kick</span>
+          </button>
+        </div>
+
+        <div class="ad-mobile-controls">
+          <button class="ad-action-btn ad-action-btn--golf">
+            <span class="ad-action-btn__icon">⛳</span>
+            <span class="ad-action-btn__label">Swing</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="height: 30px;"></div>
+      <h3 style="font-size: 16px; margin-bottom: 15px;">Secondary Buttons</h3>
+      <div class="button-grid">
+        <div class="ad-mobile-controls">
+          <button class="ad-secondary-btn">
+            <span class="ad-secondary-btn__icon">⬆️</span>
+            <span class="ad-secondary-btn__label">Jump</span>
+          </button>
+        </div>
+
+        <div class="ad-mobile-controls">
+          <button class="ad-secondary-btn">
+            <span class="ad-secondary-btn__icon">💨</span>
+            <span class="ad-secondary-btn__label">Sprint</span>
+          </button>
+        </div>
+
+        <div class="ad-mobile-controls">
+          <button class="ad-secondary-btn">
+            <span class="ad-secondary-btn__icon">🔄</span>
+            <span class="ad-secondary-btn__label">Switch</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animations -->
+    <div class="preview-section">
+      <h2>Animations</h2>
+      <div class="animation-demo">
+        <div class="animation-box ad-animate-pulse">Pulse</div>
+        <div class="animation-box ad-animate-glow">Glow</div>
+        <div class="animation-box" style="animation: ad-gradient-shift 3s ease infinite; background-size: 200% 200%;">Gradient Shift</div>
+      </div>
+    </div>
+
+    <!-- Typography -->
+    <div class="preview-section">
+      <h2>Typography</h2>
+      <div class="ad-panel" style="padding: 30px;">
+        <p style="font-family: var(--ad-font-display); font-size: var(--ad-text-3xl); font-weight: 800; margin-bottom: 20px;">
+          ORBITRON DISPLAY
+        </p>
+        <p style="font-family: var(--ad-font-heading); font-size: var(--ad-text-2xl); font-weight: 700; margin-bottom: 20px;">
+          Rajdhani Heading
+        </p>
+        <p style="font-family: var(--ad-font-body); font-size: var(--ad-text-lg); margin-bottom: 20px;">
+          Rajdhani body text for readable content and game instructions. Perfect for mobile screens.
+        </p>
+        <p class="ad-text-gradient" style="font-family: var(--ad-font-display); font-size: var(--ad-text-2xl); font-weight: 800;">
+          GRADIENT TEXT EFFECT
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

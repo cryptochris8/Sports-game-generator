@@ -1,0 +1,350 @@
+/**
+ * ATHLETE DOMAINS - Master Theme System
+ *
+ * Futuristic sports gaming aesthetic with purple-orange gradient palette
+ * Mobile-first design for Hytopia platform
+ *
+ * Usage: @import this file in your game's UI HTML
+ */
+
+/* ============================================
+   CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================ */
+
+:root {
+  /* ----------------------------------------
+     PRIMARY COLORS - Pregame Style Gradient
+     Magenta/Purple → Orange/Coral (matching Pregame World Cup app)
+     ---------------------------------------- */
+  --ad-purple-dark: #5C1A5C;
+  --ad-purple: #8B2A8B;
+  --ad-purple-light: #A83A9A;
+  --ad-purple-glow: #C44DB0;
+  --ad-magenta: #9E2D7E;
+
+  --ad-orange-dark: #C44B00;
+  --ad-orange: #FF6B35;
+  --ad-orange-light: #FF8A50;
+  --ad-orange-glow: #FFAA70;
+  --ad-coral: #FF7043;
+
+  /* Logo colors (Navy + Gold) */
+  --ad-navy: #1A3A5C;
+  --ad-navy-light: #2A4A6C;
+  --ad-gold: #D4A525;
+  --ad-gold-light: #E8B830;
+
+  /* Gradient definitions - Pregame style */
+  --ad-gradient-primary: linear-gradient(135deg, var(--ad-purple) 0%, var(--ad-magenta) 40%, var(--ad-coral) 70%, var(--ad-orange) 100%);
+  --ad-gradient-vertical: linear-gradient(180deg, var(--ad-purple) 0%, var(--ad-magenta) 30%, var(--ad-coral) 60%, var(--ad-orange) 100%);
+  --ad-gradient-horizontal: linear-gradient(90deg, var(--ad-purple) 0%, var(--ad-orange) 100%);
+  --ad-gradient-radial: radial-gradient(ellipse at top, var(--ad-purple) 0%, var(--ad-coral) 50%, var(--ad-orange) 100%);
+  --ad-gradient-subtle: linear-gradient(135deg, var(--ad-purple-dark) 0%, var(--ad-orange-dark) 100%);
+
+  /* Background gradient (like Pregame app) */
+  --ad-gradient-bg: linear-gradient(180deg,
+    var(--ad-purple-dark) 0%,
+    var(--ad-purple) 20%,
+    var(--ad-magenta) 40%,
+    var(--ad-coral) 70%,
+    var(--ad-orange) 100%
+  );
+
+  /* Neon/glow effects */
+  --ad-glow-purple: 0 0 20px rgba(139, 42, 139, 0.6), 0 0 40px rgba(139, 42, 139, 0.3);
+  --ad-glow-orange: 0 0 20px rgba(255, 107, 53, 0.6), 0 0 40px rgba(255, 107, 53, 0.3);
+  --ad-glow-mixed: 0 0 20px rgba(158, 45, 126, 0.4), 0 0 40px rgba(255, 112, 67, 0.3);
+  --ad-glow-gold: 0 0 20px rgba(212, 165, 37, 0.6), 0 0 40px rgba(212, 165, 37, 0.3);
+
+  /* ----------------------------------------
+     NEUTRAL COLORS - Dark glass-effect (like Pregame app)
+     ---------------------------------------- */
+  --ad-black: #0A0810;
+  --ad-dark: #120F18;
+  --ad-dark-elevated: #1A1520;
+  --ad-dark-surface: #221C28;
+  --ad-dark-card: rgba(18, 15, 24, 0.85);
+  --ad-dark-glass: rgba(26, 21, 32, 0.9);
+  --ad-gray-dark: #3A3545;
+  --ad-gray: #5A5565;
+  --ad-gray-light: #8A8595;
+  --ad-white: #FFFFFF;
+  --ad-white-muted: rgba(255, 255, 255, 0.85);
+  --ad-white-subtle: rgba(255, 255, 255, 0.6);
+
+  /* ----------------------------------------
+     SEMANTIC COLORS
+     ---------------------------------------- */
+  --ad-success: #00E676;
+  --ad-success-glow: 0 0 15px rgba(0, 230, 118, 0.5);
+  --ad-warning: #FFD600;
+  --ad-warning-glow: 0 0 15px rgba(255, 214, 0, 0.5);
+  --ad-error: #FF1744;
+  --ad-error-glow: 0 0 15px rgba(255, 23, 68, 0.5);
+  --ad-info: #00B8D4;
+  --ad-info-glow: 0 0 15px rgba(0, 184, 212, 0.5);
+
+  /* ----------------------------------------
+     TYPOGRAPHY
+     ---------------------------------------- */
+  --ad-font-display: 'Orbitron', 'Rajdhani', sans-serif;
+  --ad-font-heading: 'Rajdhani', 'Orbitron', sans-serif;
+  --ad-font-body: 'Rajdhani', 'Segoe UI', sans-serif;
+  --ad-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Font sizes - mobile first */
+  --ad-text-xs: 10px;
+  --ad-text-sm: 12px;
+  --ad-text-base: 14px;
+  --ad-text-lg: 18px;
+  --ad-text-xl: 24px;
+  --ad-text-2xl: 32px;
+  --ad-text-3xl: 48px;
+  --ad-text-4xl: 64px;
+  --ad-text-hero: 80px;
+
+  /* ----------------------------------------
+     SPACING
+     ---------------------------------------- */
+  --ad-space-xs: 4px;
+  --ad-space-sm: 8px;
+  --ad-space-md: 16px;
+  --ad-space-lg: 24px;
+  --ad-space-xl: 32px;
+  --ad-space-2xl: 48px;
+
+  /* ----------------------------------------
+     BORDERS & RADIUS
+     ---------------------------------------- */
+  --ad-radius-sm: 6px;
+  --ad-radius-md: 10px;
+  --ad-radius-lg: 16px;
+  --ad-radius-xl: 24px;
+  --ad-radius-full: 9999px;
+
+  --ad-border-subtle: 1px solid rgba(255, 255, 255, 0.1);
+  --ad-border-accent: 2px solid var(--ad-purple-light);
+  --ad-border-gradient: 2px solid transparent;
+
+  /* ----------------------------------------
+     TRANSITIONS
+     ---------------------------------------- */
+  --ad-transition-fast: 0.1s ease-out;
+  --ad-transition-base: 0.2s ease-out;
+  --ad-transition-slow: 0.3s ease-out;
+
+  /* ----------------------------------------
+     Z-INDEX LAYERS
+     ---------------------------------------- */
+  --ad-z-base: 1;
+  --ad-z-overlay: 10;
+  --ad-z-modal: 100;
+  --ad-z-notification: 500;
+  --ad-z-mobile-controls: 1000;
+  --ad-z-splash: 9999;
+}
+
+/* ============================================
+   GOOGLE FONTS IMPORT
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+/* ============================================
+   BASE RESET & DEFAULTS
+   ============================================ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+/* Text colors */
+.ad-text-primary { color: var(--ad-white); }
+.ad-text-muted { color: var(--ad-gray-light); }
+.ad-text-accent { color: var(--ad-purple-light); }
+.ad-text-highlight { color: var(--ad-orange); }
+.ad-text-success { color: var(--ad-success); }
+.ad-text-warning { color: var(--ad-warning); }
+.ad-text-error { color: var(--ad-error); }
+
+/* Gradient text */
+.ad-text-gradient {
+  background: var(--ad-gradient-horizontal);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Background utilities */
+.ad-bg-dark { background: var(--ad-dark); }
+.ad-bg-surface { background: var(--ad-dark-surface); }
+.ad-bg-gradient { background: var(--ad-gradient-primary); }
+.ad-bg-glass {
+  background: rgba(18, 18, 26, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Glow effects */
+.ad-glow-purple { box-shadow: var(--ad-glow-purple); }
+.ad-glow-orange { box-shadow: var(--ad-glow-orange); }
+.ad-glow-mixed { box-shadow: var(--ad-glow-mixed); }
+
+/* Text glow */
+.ad-text-glow-purple { text-shadow: 0 0 20px var(--ad-purple-glow); }
+.ad-text-glow-orange { text-shadow: 0 0 20px var(--ad-orange-glow); }
+.ad-text-glow-mixed {
+  text-shadow:
+    0 0 20px var(--ad-purple-glow),
+    0 0 40px var(--ad-orange-glow);
+}
+
+/* Gradient border (requires pseudo-element) */
+.ad-border-gradient {
+  position: relative;
+  background: var(--ad-dark-elevated);
+  border-radius: var(--ad-radius-md);
+}
+.ad-border-gradient::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--ad-gradient-primary);
+  z-index: -1;
+}
+
+/* ============================================
+   ANIMATION KEYFRAMES
+   ============================================ */
+
+@keyframes ad-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes ad-glow-pulse {
+  0%, 100% {
+    box-shadow: var(--ad-glow-mixed);
+  }
+  50% {
+    box-shadow:
+      0 0 30px rgba(155, 78, 221, 0.8),
+      0 0 60px rgba(255, 107, 0, 0.5);
+  }
+}
+
+@keyframes ad-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes ad-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ad-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ad-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ad-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ad-countdown-pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ad-score-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ad-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Animation utility classes */
+.ad-animate-pulse { animation: ad-pulse 2s ease-in-out infinite; }
+.ad-animate-glow { animation: ad-glow-pulse 2s ease-in-out infinite; }
+.ad-animate-slide-up { animation: ad-slide-up 0.3s ease-out; }
+.ad-animate-slide-down { animation: ad-slide-down 0.3s ease-out; }
+.ad-animate-scale-in { animation: ad-scale-in 0.3s ease-out; }
+.ad-animate-fade-in { animation: ad-fade-in 0.3s ease-out; }
+
+/* ============================================
+   RESPONSIVE BREAKPOINTS (Mobile-First)
+   ============================================ */
+
+/* Small devices (landscape phones) */
+@media (min-width: 576px) {
+  :root {
+    --ad-text-base: 15px;
+    --ad-text-lg: 20px;
+    --ad-text-xl: 28px;
+    --ad-text-2xl: 36px;
+  }
+}
+
+/* Medium devices (tablets) */
+@media (min-width: 768px) {
+  :root {
+    --ad-text-base: 16px;
+    --ad-text-lg: 22px;
+    --ad-text-xl: 32px;
+    --ad-text-2xl: 42px;
+    --ad-text-3xl: 56px;
+  }
+}
+
+/* Large devices (desktops) */
+@media (min-width: 992px) {
+  :root {
+    --ad-text-3xl: 64px;
+    --ad-text-4xl: 80px;
+    --ad-text-hero: 100px;
+  }
+}

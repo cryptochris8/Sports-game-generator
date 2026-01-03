@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Penalty Kicks - Athlete Domains</title>
+
+  <!-- Athlete Domains Branding -->
+  <link rel="stylesheet" href="{{CDN_ASSETS_URL}}/shared/ui/branding/theme.css">
+  <link rel="stylesheet" href="{{CDN_ASSETS_URL}}/shared/ui/components/components.css">
+  <link rel="stylesheet" href="{{CDN_ASSETS_URL}}/shared/ui/mobile/mobile-controls.css">
+</head>
+<body>
+
+  <!-- ============================================
+       SPLASH SCREEN
+       ============================================ -->
+  <div id="splash-screen" class="ad-splash">
+    <div class="ad-splash__content">
+      <div class="ad-splash__icon">&#9917;</div>
+      <h1 class="ad-splash__title">PENALTY KICKS</h1>
+      <p class="ad-splash__subtitle">ATHLETE DOMAINS</p>
+
+      <div class="ad-splash__instructions">
+        <p><strong>SHOOTER:</strong> Aim with crosshair, hold to charge power, release to kick!</p>
+        <p><strong>GOALKEEPER:</strong> Move around and dive to block shots</p>
+        <p>Players swap roles each round!</p>
+      </div>
+
+      <button id="btn-ready" class="ad-btn ad-btn--primary ad-btn--lg">
+        <span class="ad-btn__text">TAP WHEN READY</span>
+      </button>
+
+      <div class="ad-splash__hint">
+        Waiting for players...
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       COUNTDOWN OVERLAY
+       ============================================ -->
+  <div id="countdown-overlay" class="ad-overlay" style="display: none;">
+    <div id="countdown-number" class="ad-countdown">3</div>
+    <div id="countdown-role" class="ad-overlay__subtitle"></div>
+  </div>
+
+  <!-- ============================================
+       GAME OVER OVERLAY
+       ============================================ -->
+  <div id="gameover-overlay" class="ad-overlay" style="display: none;">
+    <div class="ad-overlay__title">MATCH OVER!</div>
+    <div id="winner-text" class="ad-overlay__subtitle"></div>
+    <div class="ad-overlay__description">New match starting soon...</div>
+  </div>
+
+  <!-- ============================================
+       HUD - TOP BAR
+       ============================================ -->
+  <div id="hud-top" class="ad-hud-top" style="display: none;">
+    <!-- Round Info -->
+    <div class="ad-panel ad-round-info">
+      <span class="ad-round-info__label">Round</span>
+      <span id="round-display" class="ad-round-info__value">1/5</span>
+    </div>
+
+    <!-- Timer -->
+    <div class="ad-panel">
+      <div class="ad-timer">
+        <span class="ad-timer__label">Time</span>
+        <span id="timer-display" class="ad-timer__value">15</span>
+      </div>
+    </div>
+
+    <!-- Role Badge -->
+    <div id="role-badge" class="ad-panel ad-role-badge">
+      <span class="ad-role-badge__icon">&#9917;</span>
+      <span id="role-text" class="ad-role-badge__text">SHOOTER</span>
+    </div>
+  </div>
+
+  <!-- ============================================
+       HUD - SCORES
+       ============================================ -->
+  <div id="hud-scores" class="ad-hud-scores" style="display: none;">
+    <div class="ad-leaderboard ad-leaderboard--compact">
+      <div class="ad-leaderboard__title">SCORE</div>
+      <ul id="leaderboard-list" class="ad-leaderboard__list">
+        <!-- Populated dynamically -->
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============================================
+       MOBILE CONTROLS - SHOOTER
+       ============================================ -->
+  <div id="controls-shooter" class="ad-mobile-controls" style="display: none;">
+    <button id="btn-kick" class="ad-action-btn ad-action-btn--soccer">
+      <span class="ad-action-btn__icon">&#9917;</span>
+      <span class="ad-action-btn__label">KICK</span>
+    </button>
+
+    <div class="ad-mobile-hint" style="display: block;">
+      Hold to charge, release to kick!
+    </div>
+  </div>
+
+  <!-- ============================================
+       MOBILE CONTROLS - GOALKEEPER
+       ============================================ -->
+  <div id="controls-goalkeeper" class="ad-mobile-controls ad-gk-controls" style="display: none;">
+    <div class="ad-btn-row">
+      <button id="btn-dive-left" class="ad-action-btn ad-action-btn--gk-left">
+        <span class="ad-action-btn__icon">&#8592;</span>
+        <span class="ad-action-btn__label">LEFT</span>
+      </button>
+
+      <button id="btn-dive-right" class="ad-action-btn ad-action-btn--gk-right">
+        <span class="ad-action-btn__icon">&#8594;</span>
+        <span class="ad-action-btn__label">RIGHT</span>
+      </button>
+    </div>
+
+    <div class="ad-mobile-hint" style="display: block;">
+      Tap to dive and save!
+    </div>
+  </div>
+
+  <!-- ============================================
+       NOTIFICATIONS CONTAINER
+       ============================================ -->
+  <div id="notifications" class="ad-notifications"></div>
+
+  <!-- ============================================
+       CROSSHAIR (for aiming)
+       ============================================ -->
+  <div id="crosshair" class="crosshair" style="display: none;">
+    <div class="crosshair-dot"></div>
+  </div>
+
+  <!-- ============================================
+       POWER METER (for kick charge)
+       ============================================ -->
+  <div id="power-meter" class="power-meter" style="display: none;">
+    <div class="power-meter__label">POWER</div>
+    <div class="power-meter__bar">
+      <div id="power-fill" class="power-meter__fill"></div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       STYLES
+       ============================================ -->
+  <style>
+    /* Page setup */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--ad-font-body, 'Rajdhani', sans-serif);
+      color: white;
+    }
+
+    /* Splash Screen */
+    .ad-splash {
+      position: fixed;
+      inset: 0;
+      background: var(--ad-gradient-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: var(--ad-z-splash, 9999);
+      animation: ad-fade-in 0.5s ease-out;
+    }
+
+    .ad-splash__content {
+      text-align: center;
+      padding: 30px;
+      max-width: 400px;
+    }
+
+    .ad-splash__icon {
+      font-size: 72px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.3));
+      animation: ad-pulse 2s ease-in-out infinite;
+    }
+
+    .ad-splash__title {
+      font-family: var(--ad-font-display, 'Orbitron', sans-serif);
+      font-size: var(--ad-text-3xl, 48px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin: 0 0 10px 0;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .ad-splash__subtitle {
+      font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+      font-size: var(--ad-text-lg, 18px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      opacity: 0.8;
+      margin-bottom: 30px;
+    }
+
+    .ad-splash__instructions {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: var(--ad-radius-md, 10px);
+      padding: 20px;
+      margin-bottom: 30px;
+      text-align: left;
+    }
+
+    .ad-splash__instructions p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    .ad-splash__hint {
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: 0.6;
+    }
+
+    /* Buttons */
+    .ad-btn {
+      background: var(--ad-gradient-primary);
+      border: none;
+      border-radius: var(--ad-radius-full, 9999px);
+      color: white;
+      font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.2s ease-out;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .ad-btn--lg {
+      padding: 18px 48px;
+      font-size: 18px;
+    }
+
+    .ad-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ad-btn--primary {
+      animation: ad-glow-pulse 2s ease-in-out infinite;
+    }
+
+    /* HUD Top Bar */
+    .ad-hud-top {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 15px;
+      z-index: var(--ad-z-overlay, 10);
+    }
+
+    .ad-round-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 20px;
+    }
+
+    .ad-round-info__label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.7;
+    }
+
+    .ad-round-info__value {
+      font-family: var(--ad-font-display, 'Orbitron', sans-serif);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .ad-role-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+    }
+
+    .ad-role-badge__icon {
+      font-size: 20px;
+    }
+
+    .ad-role-badge__text {
+      font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .ad-role-badge--shooter {
+      border-color: var(--ad-success, #00E676);
+    }
+
+    .ad-role-badge--goalkeeper {
+      border-color: var(--ad-orange, #FF6B35);
+    }
+
+    /* HUD Scores */
+    .ad-hud-scores {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      z-index: var(--ad-z-overlay, 10);
+    }
+
+    .ad-leaderboard--compact {
+      min-width: 180px;
+    }
+
+    .ad-leaderboard--compact .ad-leaderboard__title {
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+
+    .ad-leaderboard--compact .ad-leaderboard__item {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* Goalkeeper controls - positioned on left and right */
+    .ad-gk-controls {
+      position: fixed;
+      bottom: 30px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ad-gk-controls .ad-btn-row {
+      display: flex;
+      gap: 100px;
+    }
+
+    .ad-action-btn--gk-left,
+    .ad-action-btn--gk-right {
+      background: linear-gradient(135deg, var(--ad-orange, #FF6B35) 0%, var(--ad-coral, #FF7043) 100%);
+    }
+
+    /* Countdown */
+    .ad-countdown {
+      font-family: var(--ad-font-display, 'Orbitron', sans-serif);
+      font-size: 120px;
+      font-weight: 900;
+      text-shadow: 0 0 40px rgba(255, 107, 53, 0.8);
+      animation: ad-countdown-pop 0.5s ease-out;
+    }
+
+    /* Crosshair - Enhanced for first-person aiming */
+    .crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .crosshair::before,
+    .crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Horizontal line */
+    .crosshair::before {
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      transform: translateY(-50%);
+    }
+
+    /* Vertical line */
+    .crosshair::after {
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      transform: translateX(-50%);
+    }
+
+    .crosshair-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      background: #00E676;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.8);
+      z-index: 1;
+    }
+
+    /* Charging state - crosshair turns orange */
+    .crosshair.charging .crosshair-dot {
+      background: var(--ad-orange, #FF6B35);
+      box-shadow: 0 0 15px rgba(255, 107, 53, 0.9);
+      animation: crosshair-pulse 0.3s ease-in-out infinite;
+    }
+
+    @keyframes crosshair-pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.3); }
+    }
+
+    /* Power Meter */
+    .power-meter {
+      position: fixed;
+      bottom: 140px;
+      right: 20px;
+      width: 100px;
+      z-index: 100;
+      text-align: center;
+    }
+
+    .power-meter__label {
+      font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .power-meter__bar {
+      height: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+    }
+
+    .power-meter__fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg,
+        var(--ad-success, #00E676) 0%,
+        #FFD600 50%,
+        var(--ad-orange, #FF6B35) 80%,
+        var(--ad-error, #FF1744) 100%
+      );
+      border-radius: 4px;
+      transition: width 0.05s linear;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    /* Power meter when charging */
+    .power-meter.charging .power-meter__bar {
+      border-color: var(--ad-orange, #FF6B35);
+      box-shadow: 0 0 15px rgba(255, 107, 53, 0.5);
+    }
+
+    /* Notifications Container */
+    .ad-notifications {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+      z-index: var(--ad-z-notification, 500);
+    }
+
+    /* Responsive */
+    @media (max-height: 600px) {
+      .ad-splash__title {
+        font-size: 32px;
+      }
+
+      .ad-splash__icon {
+        font-size: 48px;
+      }
+
+      .ad-hud-top {
+        top: 10px;
+        gap: 10px;
+      }
+
+      .ad-countdown {
+        font-size: 80px;
+      }
+    }
+  </style>
+
+  <!-- ============================================
+       GAME LOGIC
+       ============================================ -->
+  <script>
+    // ===========================================
+    // STATE
+    // ===========================================
+    let isShooter = true;
+    let gameState = 'waiting';
+    let isReady = false;
+
+    // ===========================================
+    // DOM ELEMENTS
+    // ===========================================
+    const splashScreen = document.getElementById('splash-screen');
+    const countdownOverlay = document.getElementById('countdown-overlay');
+    const countdownNumber = document.getElementById('countdown-number');
+    const countdownRole = document.getElementById('countdown-role');
+    const gameoverOverlay = document.getElementById('gameover-overlay');
+    const winnerText = document.getElementById('winner-text');
+
+    const hudTop = document.getElementById('hud-top');
+    const hudScores = document.getElementById('hud-scores');
+    const roundDisplay = document.getElementById('round-display');
+    const timerDisplay = document.getElementById('timer-display');
+    const roleBadge = document.getElementById('role-badge');
+    const roleText = document.getElementById('role-text');
+    const leaderboardList = document.getElementById('leaderboard-list');
+
+    const controlsShooter = document.getElementById('controls-shooter');
+    const controlsGoalkeeper = document.getElementById('controls-goalkeeper');
+    const crosshair = document.getElementById('crosshair');
+    const powerMeter = document.getElementById('power-meter');
+    const powerFill = document.getElementById('power-fill');
+
+    // Power meter animation
+    let chargeStartTime = 0;
+    let chargeAnimationFrame = null;
+
+    const btnReady = document.getElementById('btn-ready');
+    const btnKick = document.getElementById('btn-kick');
+    const btnDiveLeft = document.getElementById('btn-dive-left');
+    const btnDiveRight = document.getElementById('btn-dive-right');
+
+    const notificationsContainer = document.getElementById('notifications');
+
+    // ===========================================
+    // READY BUTTON
+    // ===========================================
+    btnReady.addEventListener('click', () => {
+      if (!isReady) {
+        isReady = true;
+        btnReady.innerHTML = '<span class="ad-btn__text">WAITING...</span>';
+        btnReady.style.opacity = '0.6';
+        hytopia.sendData({ type: 'player_ready' });
+      }
+    });
+
+    // ===========================================
+    // SHOOTER CONTROLS
+    // ===========================================
+    function setupShooterControls() {
+      // Touch events
+      btnKick.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        btnKick.classList.add('active');
+        hytopia.pressInput('ml', true);
+        hytopia.sendData({ type: 'kick_start' });
+      }, { passive: false });
+
+      btnKick.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        btnKick.classList.remove('active');
+        hytopia.pressInput('ml', false);
+        hytopia.sendData({ type: 'kick_release' });
+      }, { passive: false });
+
+      btnKick.addEventListener('touchcancel', () => {
+        btnKick.classList.remove('active');
+        hytopia.pressInput('ml', false);
+      }, { passive: false });
+
+      // Mouse events for desktop testing
+      btnKick.addEventListener('mousedown', () => {
+        btnKick.classList.add('active');
+        hytopia.pressInput('ml', true);
+      });
+
+      btnKick.addEventListener('mouseup', () => {
+        btnKick.classList.remove('active');
+        hytopia.pressInput('ml', false);
+      });
+    }
+
+    // ===========================================
+    // GOALKEEPER CONTROLS
+    // ===========================================
+    function setupGoalkeeperControls() {
+      // Dive Left
+      btnDiveLeft.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        btnDiveLeft.classList.add('active');
+        hytopia.sendData({ type: 'dive_left' });
+      }, { passive: false });
+
+      btnDiveLeft.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        btnDiveLeft.classList.remove('active');
+      }, { passive: false });
+
+      // Dive Right
+      btnDiveRight.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        btnDiveRight.classList.add('active');
+        hytopia.sendData({ type: 'dive_right' });
+      }, { passive: false });
+
+      btnDiveRight.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        btnDiveRight.classList.remove('active');
+      }, { passive: false });
+
+      // Mouse events for desktop
+      btnDiveLeft.addEventListener('click', () => {
+        hytopia.sendData({ type: 'dive_left' });
+      });
+
+      btnDiveRight.addEventListener('click', () => {
+        hytopia.sendData({ type: 'dive_right' });
+      });
+    }
+
+    // ===========================================
+    // UI UPDATES
+    // ===========================================
+    function updateRole(shooter) {
+      isShooter = shooter;
+
+      if (shooter) {
+        roleText.textContent = 'SHOOTER';
+        roleBadge.className = 'ad-panel ad-role-badge ad-role-badge--shooter';
+        controlsShooter.style.display = 'flex';
+        controlsGoalkeeper.style.display = 'none';
+        crosshair.style.display = 'block';
+        powerMeter.style.display = 'block';
+      } else {
+        roleText.textContent = 'GOALKEEPER';
+        roleBadge.className = 'ad-panel ad-role-badge ad-role-badge--goalkeeper';
+        controlsShooter.style.display = 'none';
+        controlsGoalkeeper.style.display = 'flex';
+        crosshair.style.display = 'none';
+        powerMeter.style.display = 'none';
+      }
+    }
+
+    // Power meter charging animation
+    function startCharging() {
+      chargeStartTime = Date.now();
+      crosshair.classList.add('charging');
+      powerMeter.classList.add('charging');
+      animatePowerMeter();
+    }
+
+    function stopCharging() {
+      crosshair.classList.remove('charging');
+      powerMeter.classList.remove('charging');
+      if (chargeAnimationFrame) {
+        cancelAnimationFrame(chargeAnimationFrame);
+        chargeAnimationFrame = null;
+      }
+      // Reset power meter after a short delay to show final power
+      setTimeout(() => {
+        powerFill.style.width = '0%';
+      }, 300);
+    }
+
+    function animatePowerMeter() {
+      const elapsed = (Date.now() - chargeStartTime) / 1000; // seconds
+      const maxChargeTime = 3; // 3 seconds for max power
+      const percentage = Math.min((elapsed / maxChargeTime) * 100, 100);
+
+      powerFill.style.width = percentage + '%';
+
+      if (percentage < 100) {
+        chargeAnimationFrame = requestAnimationFrame(animatePowerMeter);
+      }
+    }
+
+    function updateTimer(time) {
+      timerDisplay.textContent = time;
+
+      // Warning colors
+      timerDisplay.classList.remove('ad-timer__value--warning', 'ad-timer__value--danger');
+      if (time <= 5) {
+        timerDisplay.classList.add('ad-timer__value--danger');
+      } else if (time <= 10) {
+        timerDisplay.classList.add('ad-timer__value--warning');
+      }
+    }
+
+    function updateLeaderboard(leaderboard) {
+      leaderboardList.innerHTML = '';
+
+      leaderboard.forEach((entry, index) => {
+        const li = document.createElement('li');
+        li.className = 'ad-leaderboard__item';
+
+        if (entry.isCurrentPlayer) {
+          li.classList.add('ad-leaderboard__item--current');
+        }
+
+        const roleIcon = entry.isShooter ? '&#9917;' : '&#129534;';
+
+        li.innerHTML = `
+          <span class="ad-leaderboard__rank">${roleIcon}</span>
+          <span class="ad-leaderboard__name">${entry.name}</span>
+          <span class="ad-leaderboard__score">${entry.score}</span>
+        `;
+
+        leaderboardList.appendChild(li);
+      });
+    }
+
+    function showNotification(message, type = 'info', duration = 2000) {
+      const notification = document.createElement('div');
+      notification.className = `ad-notification ad-notification--${type}`;
+      notification.textContent = message;
+
+      notificationsContainer.appendChild(notification);
+
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => notification.remove(), 300);
+      }, duration);
+    }
+
+    function showCountdown(count) {
+      countdownOverlay.style.display = 'flex';
+      countdownNumber.textContent = count;
+      countdownNumber.style.animation = 'none';
+      countdownNumber.offsetHeight; // Trigger reflow
+      countdownNumber.style.animation = 'ad-countdown-pop 0.5s ease-out';
+
+      countdownRole.textContent = isShooter ? 'You are SHOOTING' : 'You are SAVING';
+    }
+
+    function hideCountdown() {
+      countdownOverlay.style.display = 'none';
+    }
+
+    function showGameOver(winner, score) {
+      gameoverOverlay.style.display = 'flex';
+      winnerText.textContent = `${winner} wins with ${score} points!`;
+    }
+
+    function hideGameOver() {
+      gameoverOverlay.style.display = 'none';
+    }
+
+    function showGameHUD() {
+      splashScreen.style.display = 'none';
+      hudTop.style.display = 'flex';
+      hudScores.style.display = 'block';
+    }
+
+    function hideGameHUD() {
+      hudTop.style.display = 'none';
+      hudScores.style.display = 'none';
+      controlsShooter.style.display = 'none';
+      controlsGoalkeeper.style.display = 'none';
+      crosshair.style.display = 'none';
+      powerMeter.style.display = 'none';
+      stopCharging();
+    }
+
+    function showSplash() {
+      splashScreen.style.display = 'flex';
+      isReady = false;
+      btnReady.innerHTML = '<span class="ad-btn__text">TAP WHEN READY</span>';
+      btnReady.style.opacity = '1';
+    }
+
+    // ===========================================
+    // SERVER COMMUNICATION
+    // ===========================================
+    hytopia.onData((data) => {
+      switch (data.type) {
+        case 'game_state':
+          gameState = data.state;
+
+          if (data.isShooter !== undefined) {
+            updateRole(data.isShooter);
+          }
+
+          if (data.round && data.totalRounds) {
+            roundDisplay.textContent = `${data.round}/${data.totalRounds}`;
+          }
+
+          if (data.time !== undefined) {
+            updateTimer(data.time);
+          }
+
+          if (data.leaderboard) {
+            updateLeaderboard(data.leaderboard);
+          }
+
+          if (data.state === 'countdown') {
+            showGameHUD();
+            hideGameOver();
+          } else if (data.state === 'shooting') {
+            hideCountdown();
+          } else if (data.state === 'waiting') {
+            showSplash();
+            hideGameHUD();
+            hideGameOver();
+            hideCountdown();
+          }
+          break;
+
+        case 'countdown':
+          showCountdown(data.count);
+          break;
+
+        case 'time_update':
+          updateTimer(data.time);
+          break;
+
+        case 'score_update':
+          if (data.leaderboard) {
+            updateLeaderboard(data.leaderboard);
+          }
+          break;
+
+        case 'notification':
+          showNotification(data.message, data.notificationType, data.duration);
+          break;
+
+        case 'game_over':
+          showGameOver(data.winner, data.winnerScore);
+          break;
+
+        case 'game_reset':
+          showSplash();
+          hideGameHUD();
+          hideGameOver();
+          hideCountdown();
+          break;
+
+        case 'charging':
+          if (data.charging) {
+            btnKick.classList.add('charging');
+            startCharging();
+          } else {
+            btnKick.classList.remove('charging');
+            stopCharging();
+          }
+          break;
+      }
+    });
+
+    // ===========================================
+    // INITIALIZATION
+    // ===========================================
+    setupShooterControls();
+    setupGoalkeeperControls();
+
+    // Show mobile controls if on mobile
+    if (document.body.classList.contains('mobile')) {
+      // Controls will be shown based on role when game starts
+    }
+  </script>
+
+</body>
+</html>

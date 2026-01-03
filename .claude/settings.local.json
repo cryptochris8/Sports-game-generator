@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__hytopia-mcp__tree",
+      "mcp__hytopia-mcp__askQuestion",
+      "mcp__hytopia-mcp__search",
+      "mcp__hytopia-mcp__ls",
+      "mcp__hytopia-mcp__grep",
+      "Bash(powershell -Command \"\\(Get-Content ''C:\\\\Users\\\\chris\\\\Hytopia-games\\\\Sports-game-generator\\\\assets\\\\soccer.json'' | Measure-Object -Line\\).Lines\")",
+      "Bash(npx hytopia dev)",
+      "Bash(npx hytopia start)",
+      "Bash(npm update:*)",
+      "Bash(dir:*)",
+      "Bash(powershell:*)",
+      "Bash(git init:*)",
+      "Bash(git remote add:*)",
+      "Bash(git add:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "hytopia-mcp"
+  ]
+}

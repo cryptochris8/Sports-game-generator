@@ -1,0 +1,416 @@
+<!--
+  ATHLETE DOMAINS - Splash Screen Component
+
+  A branded loading/welcome screen shown when game loads.
+  Include this in your game's UI HTML and call showSplash()/hideSplash()
+
+  Usage:
+  1. Include this file's contents in your game UI
+  2. Call window.AthleteDomains.showSplash() to display
+  3. Call window.AthleteDomains.hideSplash() to hide (auto-hides on tap)
+-->
+
+<style>
+  /* Splash Screen Container */
+  #ad-splash {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #0A0A0F 0%, #1A1A25 50%, #0A0A0F 100%);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 99999;
+    opacity: 1;
+    transition: opacity 0.5s ease-out;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  #ad-splash.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #ad-splash.removed {
+    display: none;
+  }
+
+  /* Animated background gradient */
+  #ad-splash::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+      circle at center,
+      rgba(123, 44, 191, 0.15) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 30% 70%,
+      rgba(255, 107, 0, 0.1) 0%,
+      transparent 30%
+    );
+    animation: ad-splash-bg-rotate 20s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ad-splash-bg-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Logo container */
+  .ad-splash__logo {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 24px;
+    animation: ad-splash-logo-in 0.8s ease-out;
+  }
+
+  @keyframes ad-splash-logo-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8) translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Text-based logo (fallback if no image) */
+  .ad-splash__logo-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, #7B2CBF 0%, #FF6B00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    position: relative;
+  }
+
+  .ad-splash__logo-text::after {
+    content: 'ATHLETE DOMAINS';
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: linear-gradient(90deg, #9D4EDD 0%, #FF8C38 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: blur(15px);
+    opacity: 0.6;
+    z-index: -1;
+  }
+
+  /* Logo image (if provided) */
+  .ad-splash__logo-img {
+    max-width: 200px;
+    max-height: 80px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px rgba(123, 44, 191, 0.5));
+  }
+
+  /* "Presents" text */
+  .ad-splash__presents {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    margin-bottom: 16px;
+    animation: ad-splash-fade-in 0.6s ease-out 0.3s both;
+  }
+
+  /* Game title */
+  .ad-splash__game-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-align: center;
+    margin-bottom: 8px;
+    text-shadow:
+      0 0 30px rgba(123, 44, 191, 0.8),
+      0 0 60px rgba(255, 107, 0, 0.5);
+    animation: ad-splash-title-in 0.8s ease-out 0.4s both;
+  }
+
+  @keyframes ad-splash-title-in {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+      letter-spacing: 20px;
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      letter-spacing: normal;
+    }
+  }
+
+  /* Game icon (emoji or sport icon) */
+  .ad-splash__game-icon {
+    font-size: 60px;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    animation: ad-splash-icon-bounce 1s ease-out 0.5s both;
+  }
+
+  @keyframes ad-splash-icon-bounce {
+    0% {
+      opacity: 0;
+      transform: scale(0.3) translateY(-50px);
+    }
+    60% {
+      transform: scale(1.1) translateY(5px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Tap to start prompt */
+  .ad-splash__prompt {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-top: 40px;
+    padding: 12px 24px;
+    border: 2px solid rgba(123, 44, 191, 0.4);
+    border-radius: 30px;
+    animation:
+      ad-splash-fade-in 0.6s ease-out 0.8s both,
+      ad-splash-prompt-pulse 2s ease-in-out 1.5s infinite;
+  }
+
+  @keyframes ad-splash-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes ad-splash-prompt-pulse {
+    0%, 100% {
+      border-color: rgba(123, 44, 191, 0.4);
+      box-shadow: 0 0 0 rgba(123, 44, 191, 0);
+    }
+    50% {
+      border-color: rgba(255, 107, 0, 0.6);
+      box-shadow: 0 0 20px rgba(255, 107, 0, 0.3);
+    }
+  }
+
+  /* Footer with branding */
+  .ad-splash__footer {
+    position: absolute;
+    bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: ad-splash-fade-in 0.6s ease-out 1s both;
+  }
+
+  .ad-splash__powered-by {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .ad-splash__platform-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 2px;
+  }
+
+  /* Loading bar (optional) */
+  .ad-splash__loading {
+    width: 200px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    margin-top: 30px;
+    overflow: hidden;
+    animation: ad-splash-fade-in 0.6s ease-out 0.6s both;
+  }
+
+  .ad-splash__loading-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7B2CBF, #FF6B00);
+    border-radius: 2px;
+    transition: width 0.3s ease-out;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    .ad-splash__logo-text {
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .ad-splash__game-title {
+      font-size: 28px;
+      padding: 0 20px;
+    }
+
+    .ad-splash__game-icon {
+      font-size: 48px;
+    }
+
+    .ad-splash__prompt {
+      font-size: 13px;
+      padding: 10px 20px;
+    }
+  }
+</style>
+
+<!-- Splash Screen HTML -->
+<div id="ad-splash">
+  <!-- Logo -->
+  <div class="ad-splash__logo">
+    <!-- Use image if available, otherwise text -->
+    <!-- <img src="{{CDN_ASSETS_URL}}/branding/athlete-domains-logo.png" alt="Athlete Domains" class="ad-splash__logo-img"> -->
+    <div class="ad-splash__logo-text">ATHLETE DOMAINS</div>
+  </div>
+
+  <!-- Presents -->
+  <div class="ad-splash__presents">presents</div>
+
+  <!-- Game Icon (customize per game) -->
+  <div class="ad-splash__game-icon" id="ad-splash-icon"></div>
+
+  <!-- Game Title (customize per game) -->
+  <div class="ad-splash__game-title" id="ad-splash-title">SPORTS GAME</div>
+
+  <!-- Loading bar -->
+  <div class="ad-splash__loading">
+    <div class="ad-splash__loading-bar" id="ad-splash-loading-bar"></div>
+  </div>
+
+  <!-- Tap to start -->
+  <div class="ad-splash__prompt">TAP TO START</div>
+
+  <!-- Footer -->
+  <div class="ad-splash__footer">
+    <div class="ad-splash__powered-by">Powered by</div>
+    <div class="ad-splash__platform-logo">HYTOPIA</div>
+  </div>
+</div>
+
+<script>
+  /**
+   * Athlete Domains Splash Screen Controller
+   */
+  window.AthleteDomains = window.AthleteDomains || {};
+
+  (function() {
+    const splash = document.getElementById('ad-splash');
+    const loadingBar = document.getElementById('ad-splash-loading-bar');
+    const titleEl = document.getElementById('ad-splash-title');
+    const iconEl = document.getElementById('ad-splash-icon');
+
+    let loadingProgress = 0;
+    let isHidden = false;
+
+    /**
+     * Configure the splash screen for a specific game
+     * @param {Object} config - { title: string, icon: string (emoji) }
+     */
+    window.AthleteDomains.configureSplash = function(config) {
+      if (config.title && titleEl) {
+        titleEl.textContent = config.title;
+      }
+      if (config.icon && iconEl) {
+        iconEl.textContent = config.icon;
+      }
+    };
+
+    /**
+     * Update loading progress (0-100)
+     */
+    window.AthleteDomains.setLoadingProgress = function(percent) {
+      loadingProgress = Math.min(100, Math.max(0, percent));
+      if (loadingBar) {
+        loadingBar.style.width = loadingProgress + '%';
+      }
+    };
+
+    /**
+     * Show the splash screen
+     */
+    window.AthleteDomains.showSplash = function() {
+      if (splash) {
+        splash.classList.remove('hidden', 'removed');
+        isHidden = false;
+      }
+    };
+
+    /**
+     * Hide the splash screen with animation
+     */
+    window.AthleteDomains.hideSplash = function() {
+      if (splash && !isHidden) {
+        isHidden = true;
+        splash.classList.add('hidden');
+
+        // Remove from DOM after animation
+        setTimeout(() => {
+          splash.classList.add('removed');
+        }, 500);
+      }
+    };
+
+    /**
+     * Check if splash is visible
+     */
+    window.AthleteDomains.isSplashVisible = function() {
+      return !isHidden;
+    };
+
+    // Auto-hide on tap/click
+    if (splash) {
+      splash.addEventListener('click', function() {
+        window.AthleteDomains.hideSplash();
+      });
+
+      splash.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        window.AthleteDomains.hideSplash();
+      }, { passive: false });
+    }
+
+    // Simulate loading progress (remove this in production, use actual loading events)
+    let fakeProgress = 0;
+    const fakeLoadingInterval = setInterval(() => {
+      fakeProgress += Math.random() * 15;
+      if (fakeProgress >= 100) {
+        fakeProgress = 100;
+        clearInterval(fakeLoadingInterval);
+      }
+      window.AthleteDomains.setLoadingProgress(fakeProgress);
+    }, 200);
+
+    console.log('[AthleteDomains] Splash screen initialized');
+  })();
+</script>

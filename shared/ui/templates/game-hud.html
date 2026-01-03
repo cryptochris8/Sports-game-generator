@@ -1,0 +1,896 @@
+<!--
+  ATHLETE DOMAINS - Complete Game HUD Template
+
+  A ready-to-use game UI template with all branded components.
+  Copy this file to your game's assets/ui/ folder and customize.
+
+  Components included:
+  - Splash screen with branding
+  - Score panel
+  - Timer panel
+  - Leaderboard
+  - Power bar
+  - Combo display
+  - Notifications
+  - Mobile controls
+  - Crosshair
+  - Game overlays (waiting, countdown, results, game over)
+
+  Customize by:
+  1. Setting GAME_CONFIG at the top of the script
+  2. Modifying colors/styles via CSS variables
+  3. Adding/removing components as needed
+-->
+
+<!-- Import Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Import Athlete Domains Theme -->
+<link rel="stylesheet" href="{{CDN_ASSETS_URL}}/shared/ui/branding/theme.css">
+<link rel="stylesheet" href="{{CDN_ASSETS_URL}}/shared/ui/components/components.css">
+<link rel="stylesheet" href="{{CDN_ASSETS_URL}}/shared/ui/mobile/mobile-controls.css">
+
+<style>
+  /* ============================================
+     GAME-SPECIFIC OVERRIDES
+     Customize these for your specific game
+     ============================================ */
+
+  :root {
+    /* Override brand colors if needed for sport-specific theming */
+    /* --ad-purple: #your-color; */
+    /* --ad-orange: #your-color; */
+  }
+
+  /* ============================================
+     LAYOUT STRUCTURE
+     ============================================ */
+
+  /* Main HUD Container */
+  #game-hud {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--ad-space-md);
+    pointer-events: none;
+    z-index: var(--ad-z-overlay);
+  }
+
+  #game-hud.visible {
+    display: block;
+  }
+
+  /* Top Bar - Score, Timer, Leaderboard */
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    gap: var(--ad-space-md);
+  }
+
+  /* Bottom Bar - Power bar area */
+  .hud-bottom {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ad-space-sm);
+    pointer-events: none;
+  }
+
+  /* Center area - crosshair */
+  .hud-center {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Right side - combo display */
+  .hud-right {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* ============================================
+     PANEL SIZING
+     ============================================ */
+
+  .score-panel {
+    min-width: 140px;
+  }
+
+  .timer-panel {
+    min-width: 120px;
+  }
+
+  .leaderboard-panel {
+    min-width: 160px;
+  }
+
+  /* Hide leaderboard on small screens during gameplay */
+  @media (max-width: 768px) {
+    .leaderboard-panel {
+      display: none;
+    }
+
+    .hud-top {
+      padding: var(--ad-space-sm);
+    }
+
+    .score-panel,
+    .timer-panel {
+      min-width: auto;
+    }
+  }
+
+  /* ============================================
+     GAME INFO DISPLAY
+     ============================================ */
+
+  .game-info {
+    position: fixed;
+    bottom: 170px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: var(--ad-space-lg);
+    pointer-events: none;
+  }
+
+  .game-info-item {
+    font-family: var(--ad-font-heading);
+    font-size: var(--ad-text-sm);
+    color: var(--ad-white-muted);
+    background: rgba(10, 10, 15, 0.7);
+    padding: var(--ad-space-xs) var(--ad-space-md);
+    border-radius: var(--ad-radius-sm);
+    border: 1px solid rgba(123, 44, 191, 0.3);
+  }
+</style>
+
+<!-- ============================================
+     SPLASH SCREEN - Pregame Style
+     ============================================ -->
+<div id="ad-splash">
+  <style>
+    #ad-splash {
+      display: flex;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      /* Pregame-style gradient background */
+      background: linear-gradient(180deg,
+        #5C1A5C 0%,
+        #8B2A8B 20%,
+        #9E2D7E 40%,
+        #C45535 65%,
+        #FF6B35 85%,
+        #FF8A50 100%
+      );
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 99999;
+      transition: opacity 0.5s ease-out;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    #ad-splash.hidden { opacity: 0; pointer-events: none; }
+    #ad-splash.removed { display: none; }
+
+    /* Animated gradient overlay */
+    #ad-splash::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse at 30% 20%, rgba(139, 42, 139, 0.3) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 80%, rgba(255, 107, 53, 0.2) 0%, transparent 50%);
+      animation: splash-gradient-shift 8s ease-in-out infinite alternate;
+    }
+    @keyframes splash-gradient-shift {
+      0% { opacity: 1; }
+      100% { opacity: 0.5; transform: scale(1.1); }
+    }
+
+    /* Logo image */
+    .splash-logo-img {
+      width: 140px;
+      height: auto;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.4));
+      animation: splash-logo-in 0.8s ease-out;
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes splash-logo-in {
+      from { opacity: 0; transform: scale(0.7) translateY(-20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Fallback text logo */
+    .splash-logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+      animation: splash-logo-in 0.8s ease-out;
+    }
+    .splash-logo-text .athlete {
+      color: #1A3A5C;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    .splash-logo-text .domains {
+      color: #D4A525;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .splash-presents {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+      animation: splash-fade-in 0.6s ease-out 0.2s both;
+    }
+
+    .splash-icon {
+      font-size: 64px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.4));
+      position: relative;
+      z-index: 1;
+      animation: splash-icon-in 0.8s ease-out 0.3s both;
+    }
+    @keyframes splash-icon-in {
+      0% { opacity: 0; transform: scale(0.3) translateY(-40px) rotate(-10deg); }
+      60% { transform: scale(1.15) translateY(5px) rotate(5deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0); }
+    }
+
+    .splash-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: #FFF;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+      animation: splash-title-in 0.8s ease-out 0.4s both;
+    }
+    @keyframes splash-title-in {
+      from { opacity: 0; transform: translateY(20px); letter-spacing: 10px; }
+      to { opacity: 1; transform: translateY(0); letter-spacing: normal; }
+    }
+
+    .splash-prompt {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.8);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-top: 40px;
+      padding: 12px 28px;
+      background: rgba(26, 21, 32, 0.6);
+      border: 2px solid rgba(255, 107, 53, 0.5);
+      border-radius: 25px;
+      position: relative;
+      z-index: 1;
+      animation: splash-fade-in 0.6s ease-out 0.7s both, splash-prompt-pulse 2s ease-in-out 1.5s infinite;
+    }
+    @keyframes splash-fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes splash-prompt-pulse {
+      0%, 100% { border-color: rgba(255, 107, 53, 0.5); box-shadow: 0 0 0 rgba(255, 107, 53, 0); }
+      50% { border-color: rgba(255, 138, 80, 0.8); box-shadow: 0 0 20px rgba(255, 107, 53, 0.4); }
+    }
+
+    .splash-footer {
+      position: absolute;
+      bottom: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 1;
+      animation: splash-fade-in 0.6s ease-out 1s both;
+    }
+    .splash-footer-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 9px;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .splash-footer-brand {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .splash-logo-img { width: 100px; }
+      .splash-logo-text { font-size: 16px; }
+      .splash-title { font-size: 24px; }
+      .splash-icon { font-size: 52px; }
+      .splash-prompt { font-size: 11px; padding: 10px 22px; }
+    }
+  </style>
+
+  <!-- Logo: Use image if available, otherwise text fallback -->
+  <!-- <img src="{{CDN_ASSETS_URL}}/branding/athlete-domains-logo.png" alt="Athlete Domains" class="splash-logo-img"> -->
+  <div class="splash-logo-text">
+    <span class="athlete">ATHLETE</span>
+    <span class="domains">DOMAINS</span>
+  </div>
+
+  <div class="splash-presents">presents</div>
+  <div class="splash-icon" id="splash-icon"></div>
+  <div class="splash-title" id="splash-title">SPORTS GAME</div>
+  <div class="splash-prompt">TAP TO START</div>
+
+  <div class="splash-footer">
+    <span class="splash-footer-label">Powered by</span>
+    <span class="splash-footer-brand">HYTOPIA</span>
+  </div>
+</div>
+
+<!-- ============================================
+     GAME HUD
+     ============================================ -->
+<div id="game-hud">
+  <!-- Top Bar -->
+  <div class="hud-top">
+    <!-- Score Panel -->
+    <div class="ad-panel score-panel">
+      <div class="ad-score">
+        <span class="ad-score__label">Score</span>
+        <span class="ad-score__value" id="score-value">0</span>
+      </div>
+      <div class="ad-score-rank">
+        <span class="ad-score__label">Rank</span>
+        <span class="ad-score-rank__rank" id="rank-value">#1</span>
+      </div>
+    </div>
+
+    <!-- Timer Panel -->
+    <div class="ad-panel timer-panel">
+      <div class="ad-timer">
+        <span class="ad-timer__label">Time</span>
+        <span class="ad-timer__value" id="timer-value">60</span>
+      </div>
+      <div class="ad-round-info">
+        <span class="ad-round-info__number" id="round-value">Round 1/3</span>
+        <span class="ad-round-info__name" id="round-name">Game Mode</span>
+      </div>
+    </div>
+
+    <!-- Leaderboard Panel -->
+    <div class="ad-panel leaderboard-panel">
+      <div class="ad-leaderboard">
+        <div class="ad-leaderboard__title">Leaderboard</div>
+        <ul class="ad-leaderboard__list" id="leaderboard-list">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center - Crosshair -->
+  <div class="hud-center">
+    <div class="ad-crosshair">
+      <div class="ad-crosshair__dot"></div>
+    </div>
+  </div>
+
+  <!-- Right - Combo Display -->
+  <div class="hud-right">
+    <div class="ad-combo ad-combo--hidden" id="combo-container">
+      <span class="ad-combo__label">Combo</span>
+      <span class="ad-combo__value" id="combo-value">2x</span>
+    </div>
+  </div>
+
+  <!-- Bottom - Power Bar -->
+  <div class="hud-bottom">
+    <div class="game-info" id="game-info">
+      <!-- Game-specific info items go here -->
+    </div>
+    <div class="ad-power-bar" id="power-bar">
+      <div class="ad-power-bar__fill" id="power-fill"></div>
+      <span class="ad-power-bar__label">Hold to Charge</span>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Container -->
+<div class="ad-notifications" id="notifications"></div>
+
+<!-- ============================================
+     MOBILE CONTROLS
+     ============================================ -->
+<div class="ad-mobile-controls" id="mobile-controls">
+  <div class="ad-btn-row">
+    <button class="ad-secondary-btn" id="btn-secondary-1">
+      <span class="ad-secondary-btn__icon">J</span>
+      <span class="ad-secondary-btn__label">Jump</span>
+    </button>
+  </div>
+  <button class="ad-action-btn" id="btn-action">
+    <span class="ad-action-btn__icon" id="action-btn-icon"></span>
+    <span class="ad-action-btn__label" id="action-btn-label">ACTION</span>
+  </button>
+</div>
+
+<div class="ad-mobile-hint">
+  Drag to aim<br>Hold button to charge
+</div>
+
+<div class="ad-desktop-hint">
+  Hold LEFT CLICK to charge | Release to fire | Build combos!
+</div>
+
+<!-- ============================================
+     OVERLAYS
+     ============================================ -->
+
+<!-- Waiting Overlay -->
+<div class="ad-overlay" id="waiting-overlay">
+  <div class="ad-overlay__title" id="waiting-title">WAITING FOR PLAYERS</div>
+  <div class="ad-overlay__description">Game will start soon...</div>
+</div>
+
+<!-- Countdown Overlay -->
+<div class="ad-overlay" id="countdown-overlay">
+  <div class="ad-overlay__countdown" id="countdown-number">3</div>
+</div>
+
+<!-- Round Results Overlay -->
+<div class="ad-overlay" id="results-overlay">
+  <div class="ad-overlay__title">ROUND COMPLETE!</div>
+  <div class="ad-overlay__subtitle" id="results-round-name">Round Name</div>
+  <div class="ad-stats">
+    <div class="ad-stat">
+      <span class="ad-stat__label">Your Score</span>
+      <span class="ad-stat__value" id="results-score">0</span>
+    </div>
+    <div class="ad-stat">
+      <span class="ad-stat__label">Your Rank</span>
+      <span class="ad-stat__value" id="results-rank">#1</span>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over Overlay -->
+<div class="ad-overlay" id="gameover-overlay">
+  <div class="ad-overlay__title">GAME OVER!</div>
+  <div class="ad-overlay__subtitle">Winner: <span id="winner-name">Player</span></div>
+  <div class="ad-stats">
+    <div class="ad-stat">
+      <span class="ad-stat__label">Your Rank</span>
+      <span class="ad-stat__value" id="final-rank">#1</span>
+    </div>
+    <div class="ad-stat">
+      <span class="ad-stat__label">Total Score</span>
+      <span class="ad-stat__value" id="final-score">0</span>
+    </div>
+  </div>
+  <div class="ad-overlay__description" style="margin-top: 30px;">New game starting soon...</div>
+</div>
+
+<!-- ============================================
+     JAVASCRIPT - Game UI Controller
+     ============================================ -->
+<script>
+  /**
+   * ATHLETE DOMAINS - Game HUD Controller
+   *
+   * Configure GAME_CONFIG for your specific game
+   */
+
+  // ============================================
+  // GAME CONFIGURATION - CUSTOMIZE THIS
+  // ============================================
+  const GAME_CONFIG = {
+    title: 'SPORTS GAME',      // Game title on splash
+    icon: '',                   // Emoji icon (e.g., '', '', '')
+    actionLabel: 'ACTION',      // Primary action button label
+    actionIcon: '',             // Primary action button icon
+    showJumpButton: false,      // Show secondary jump button
+    showPowerBar: true,         // Show power/charge bar
+    showCrosshair: true,        // Show crosshair
+    showLeaderboard: true,      // Show leaderboard panel
+    showCombo: true,            // Show combo display
+  };
+
+  // ============================================
+  // GAME STATE
+  // ============================================
+  let gameState = {
+    state: 'splash', // splash, waiting, countdown, playing, results, gameover
+    score: 0,
+    rank: 1,
+    time: 60,
+    combo: 0,
+    power: 0,
+    roundNumber: 1,
+    totalRounds: 1,
+    roundName: '',
+    leaderboard: []
+  };
+
+  // ============================================
+  // INITIALIZATION
+  // ============================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // Configure splash screen
+    document.getElementById('splash-title').textContent = GAME_CONFIG.title;
+    document.getElementById('splash-icon').textContent = GAME_CONFIG.icon;
+
+    // Configure action button
+    document.getElementById('action-btn-label').textContent = GAME_CONFIG.actionLabel;
+    document.getElementById('action-btn-icon').textContent = GAME_CONFIG.actionIcon;
+
+    // Configure secondary buttons
+    if (!GAME_CONFIG.showJumpButton) {
+      document.getElementById('btn-secondary-1').style.display = 'none';
+    }
+
+    // Configure HUD elements
+    if (!GAME_CONFIG.showCrosshair) {
+      document.querySelector('.ad-crosshair').style.display = 'none';
+    }
+    if (!GAME_CONFIG.showPowerBar) {
+      document.getElementById('power-bar').style.display = 'none';
+    }
+    if (!GAME_CONFIG.showLeaderboard) {
+      document.querySelector('.leaderboard-panel').style.display = 'none';
+    }
+
+    // Mobile detection
+    if (hytopia.isMobile) {
+      document.body.classList.add('mobile');
+    }
+
+    // Setup mobile controls
+    setupMobileControls();
+
+    // Handle splash screen
+    const splash = document.getElementById('ad-splash');
+    splash.addEventListener('click', hideSplash);
+    splash.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      hideSplash();
+    }, { passive: false });
+
+    console.log('[AthleteDomains] Game HUD initialized');
+  });
+
+  // ============================================
+  // SPLASH SCREEN
+  // ============================================
+  function hideSplash() {
+    const splash = document.getElementById('ad-splash');
+    if (splash.classList.contains('hidden')) return;
+
+    splash.classList.add('hidden');
+    setTimeout(() => splash.classList.add('removed'), 500);
+
+    // Notify server that player is ready
+    hytopia.sendData({ type: 'player_ready' });
+  }
+
+  // ============================================
+  // MOBILE CONTROLS
+  // ============================================
+  function setupMobileControls() {
+    const actionBtn = document.getElementById('btn-action');
+    let isHolding = false;
+    let activeTouchId = null;
+
+    function startAction() {
+      if (isHolding) return;
+      isHolding = true;
+      actionBtn.classList.add('active', 'charging');
+      hytopia.pressInput('ml', true);
+      hytopia.sendData({ type: 'action_start' });
+    }
+
+    function endAction() {
+      if (!isHolding) return;
+      isHolding = false;
+      activeTouchId = null;
+      actionBtn.classList.remove('active', 'charging');
+      hytopia.pressInput('ml', false);
+      hytopia.sendData({ type: 'action_release' });
+    }
+
+    // Touch events
+    actionBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      activeTouchId = e.changedTouches[0].identifier;
+      startAction();
+    }, { passive: false });
+
+    actionBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      for (const touch of e.changedTouches) {
+        if (touch.identifier === activeTouchId) {
+          endAction();
+          break;
+        }
+      }
+    }, { passive: false });
+
+    actionBtn.addEventListener('touchcancel', endAction, { passive: false });
+
+    // Mouse events (desktop testing)
+    actionBtn.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      startAction();
+    });
+    actionBtn.addEventListener('mouseup', endAction);
+    actionBtn.addEventListener('mouseleave', () => { if (isHolding) endAction(); });
+    actionBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Secondary button (jump)
+    const jumpBtn = document.getElementById('btn-secondary-1');
+    if (jumpBtn) {
+      setupTapButton(jumpBtn, 'sp');
+    }
+  }
+
+  function setupTapButton(btn, inputKey) {
+    let pressed = false;
+
+    function press() {
+      if (pressed) return;
+      pressed = true;
+      btn.classList.add('active');
+      hytopia.pressInput(inputKey, true);
+    }
+
+    function release() {
+      if (!pressed) return;
+      pressed = false;
+      btn.classList.remove('active');
+      hytopia.pressInput(inputKey, false);
+    }
+
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); press(); }, { passive: false });
+    btn.addEventListener('touchend', (e) => { e.preventDefault(); release(); }, { passive: false });
+    btn.addEventListener('touchcancel', release, { passive: false });
+    btn.addEventListener('mousedown', (e) => { e.preventDefault(); press(); });
+    btn.addEventListener('mouseup', release);
+    btn.addEventListener('mouseleave', release);
+  }
+
+  // ============================================
+  // UI UPDATE FUNCTIONS
+  // ============================================
+  function updateUI() {
+    // Score
+    const scoreEl = document.getElementById('score-value');
+    if (scoreEl) scoreEl.textContent = gameState.score.toLocaleString();
+
+    // Rank
+    const rankEl = document.getElementById('rank-value');
+    if (rankEl) rankEl.textContent = '#' + gameState.rank;
+
+    // Timer
+    const timerEl = document.getElementById('timer-value');
+    if (timerEl) {
+      timerEl.textContent = Math.max(0, Math.ceil(gameState.time));
+      timerEl.classList.toggle('ad-timer__value--warning', gameState.time <= 10 && gameState.time > 5);
+      timerEl.classList.toggle('ad-timer__value--danger', gameState.time <= 5);
+    }
+
+    // Round info
+    const roundEl = document.getElementById('round-value');
+    if (roundEl && gameState.totalRounds > 1) {
+      roundEl.textContent = `Round ${gameState.roundNumber}/${gameState.totalRounds}`;
+    }
+
+    const roundNameEl = document.getElementById('round-name');
+    if (roundNameEl) roundNameEl.textContent = gameState.roundName;
+
+    // Power bar
+    const powerFill = document.getElementById('power-fill');
+    if (powerFill) {
+      powerFill.style.width = (gameState.power * 100) + '%';
+
+      const powerBar = document.getElementById('power-bar');
+      powerBar.className = 'ad-power-bar';
+      if (gameState.power < 0.33) powerBar.classList.add('ad-power-bar--low');
+      else if (gameState.power < 0.66) powerBar.classList.add('ad-power-bar--medium');
+      else if (gameState.power < 0.95) powerBar.classList.add('ad-power-bar--high');
+      else powerBar.classList.add('ad-power-bar--max');
+    }
+
+    // Combo
+    const comboContainer = document.getElementById('combo-container');
+    const comboValue = document.getElementById('combo-value');
+    if (comboContainer && GAME_CONFIG.showCombo) {
+      if (gameState.combo > 1) {
+        comboContainer.classList.remove('ad-combo--hidden');
+        comboValue.textContent = gameState.combo + 'x';
+      } else {
+        comboContainer.classList.add('ad-combo--hidden');
+      }
+    }
+
+    // Leaderboard
+    updateLeaderboard();
+
+    // Show/hide HUD based on state
+    const hud = document.getElementById('game-hud');
+    hud.classList.toggle('visible', gameState.state === 'playing');
+
+    // Overlays
+    hideAllOverlays();
+    switch (gameState.state) {
+      case 'waiting':
+        document.getElementById('waiting-overlay').classList.add('ad-overlay--visible');
+        break;
+      case 'countdown':
+        document.getElementById('countdown-overlay').classList.add('ad-overlay--visible');
+        break;
+      case 'results':
+        document.getElementById('results-overlay').classList.add('ad-overlay--visible');
+        break;
+      case 'gameover':
+        document.getElementById('gameover-overlay').classList.add('ad-overlay--visible');
+        break;
+    }
+  }
+
+  function hideAllOverlays() {
+    document.querySelectorAll('.ad-overlay').forEach(el => {
+      el.classList.remove('ad-overlay--visible');
+    });
+  }
+
+  function updateLeaderboard() {
+    const list = document.getElementById('leaderboard-list');
+    if (!list || !gameState.leaderboard) return;
+
+    list.innerHTML = '';
+    gameState.leaderboard.slice(0, 5).forEach((entry, i) => {
+      const li = document.createElement('li');
+      li.className = 'ad-leaderboard__item';
+      if (entry.isCurrentPlayer) li.classList.add('ad-leaderboard__item--current');
+      if (i === 0) li.classList.add('ad-leaderboard__item--first');
+
+      li.innerHTML = `
+        <span class="ad-leaderboard__rank">${entry.rank}</span>
+        <span class="ad-leaderboard__name">${entry.name}</span>
+        <span class="ad-leaderboard__score">${entry.score.toLocaleString()}</span>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function showNotification(message, type = 'success', duration = 2000) {
+    const container = document.getElementById('notifications');
+    const notification = document.createElement('div');
+    notification.className = `ad-notification ad-notification--${type}`;
+    notification.textContent = message;
+    container.appendChild(notification);
+
+    setTimeout(() => {
+      notification.classList.add('ad-notification--fade-out');
+      setTimeout(() => notification.remove(), 300);
+    }, duration);
+  }
+
+  function updateCountdown(value) {
+    const el = document.getElementById('countdown-number');
+    el.textContent = value;
+    el.classList.remove('ad-overlay__countdown--animate');
+    void el.offsetWidth; // Trigger reflow
+    el.classList.add('ad-overlay__countdown--animate');
+  }
+
+  function animateScore() {
+    const el = document.getElementById('score-value');
+    el.classList.remove('ad-score__value--pop');
+    void el.offsetWidth;
+    el.classList.add('ad-score__value--pop');
+  }
+
+  function animateCombo() {
+    const el = document.getElementById('combo-container');
+    el.classList.remove('ad-combo--pulse');
+    void el.offsetWidth;
+    el.classList.add('ad-combo--pulse');
+  }
+
+  // ============================================
+  // SERVER DATA HANDLING
+  // ============================================
+  hytopia.onData(data => {
+    console.log('[UI] Received:', data.type);
+
+    switch (data.type) {
+      case 'game_update':
+        gameState = { ...gameState, ...data };
+        updateUI();
+        break;
+
+      case 'score_update':
+        gameState.score = data.score;
+        gameState.rank = data.rank || gameState.rank;
+        updateUI();
+        animateScore();
+        break;
+
+      case 'combo_update':
+        gameState.combo = data.combo;
+        updateUI();
+        if (data.combo > 1) animateCombo();
+        break;
+
+      case 'power_update':
+        gameState.power = data.power;
+        updateUI();
+        break;
+
+      case 'countdown':
+        gameState.state = 'countdown';
+        updateUI();
+        updateCountdown(data.value);
+        break;
+
+      case 'game_start':
+        gameState.state = 'playing';
+        updateUI();
+        break;
+
+      case 'notification':
+        showNotification(data.message, data.notificationType || 'success', data.duration || 2000);
+        break;
+
+      case 'round_results':
+        gameState.state = 'results';
+        document.getElementById('results-round-name').textContent = data.roundName;
+        document.getElementById('results-score').textContent = data.score.toLocaleString();
+        document.getElementById('results-rank').textContent = '#' + data.rank;
+        updateUI();
+        break;
+
+      case 'game_over':
+        gameState.state = 'gameover';
+        document.getElementById('winner-name').textContent = data.winner;
+        document.getElementById('final-score').textContent = data.score.toLocaleString();
+        document.getElementById('final-rank').textContent = '#' + data.rank;
+        updateUI();
+        break;
+    }
+  });
+
+  // Initial UI update
+  setTimeout(updateUI, 100);
+</script>

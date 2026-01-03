@@ -1,0 +1,352 @@
+/**
+ * ATHLETE DOMAINS - Mobile Controls
+ *
+ * Touch-optimized action buttons for mobile gameplay
+ * Following Hytopia SDK mobile patterns with brand styling
+ */
+
+/* ============================================
+   MOBILE CONTROLS CONTAINER
+   ============================================ */
+
+.ad-mobile-controls {
+  display: none;
+  position: fixed;
+  bottom: 30px;
+  right: 20px;
+  z-index: var(--ad-z-mobile-controls, 1000);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none; /* Container doesn't block touches */
+}
+
+/* Show on mobile */
+body.mobile .ad-mobile-controls {
+  display: flex;
+}
+
+/* For testing on desktop - add ?forceMobile=true to URL */
+body.force-mobile .ad-mobile-controls {
+  display: flex;
+}
+
+/* ============================================
+   ACTION BUTTON - Primary
+   Main action (throw, shoot, kick)
+   ============================================ */
+
+.ad-action-btn {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  /* Pregame-style gradient */
+  background: linear-gradient(135deg,
+    var(--ad-purple, #8B2A8B) 0%,
+    var(--ad-magenta, #9E2D7E) 40%,
+    var(--ad-coral, #FF7043) 70%,
+    var(--ad-orange, #FF6B35) 100%
+  );
+  border: 3px solid rgba(255, 138, 80, 0.6);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.5),
+    0 0 25px rgba(255, 107, 53, 0.4),
+    inset 0 2px 10px rgba(255, 255, 255, 0.15);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  pointer-events: auto; /* Button receives touches */
+
+  /* Touch optimizations - CRITICAL */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+
+  /* Smooth animations */
+  transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+}
+
+.ad-action-btn__icon {
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.ad-action-btn__label {
+  font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+
+/* Active/pressed state */
+.ad-action-btn.active,
+.ad-action-btn:active {
+  transform: scale(0.92);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.3),
+    0 0 40px rgba(255, 107, 0, 0.6),
+    inset 0 2px 15px rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 200, 100, 0.8);
+}
+
+/* Charging animation */
+.ad-action-btn.charging {
+  animation: ad-btn-charge-pulse 0.5s ease-in-out infinite;
+}
+
+@keyframes ad-btn-charge-pulse {
+  0%, 100% {
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.4),
+      0 0 30px rgba(123, 44, 191, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.4),
+      0 0 50px rgba(255, 107, 0, 0.7);
+  }
+}
+
+/* ============================================
+   SECONDARY BUTTONS
+   Jump, Sprint, etc.
+   ============================================ */
+
+.ad-secondary-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(18, 18, 26, 0.85);
+  border: 3px solid rgba(123, 44, 191, 0.5);
+  box-shadow:
+    0 4px 15px rgba(0, 0, 0, 0.4),
+    inset 0 1px 5px rgba(255, 255, 255, 0.05);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+
+  /* Touch optimizations */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+
+  transition: transform 0.1s ease-out, border-color 0.1s ease-out;
+}
+
+.ad-secondary-btn__icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.ad-secondary-btn__label {
+  font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+  font-size: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.7;
+}
+
+.ad-secondary-btn.active,
+.ad-secondary-btn:active {
+  transform: scale(0.92);
+  border-color: var(--ad-orange, #FF6B00);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(255, 107, 0, 0.4);
+}
+
+/* ============================================
+   BUTTON ROW LAYOUT
+   For multiple secondary buttons
+   ============================================ */
+
+.ad-btn-row {
+  display: flex;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.ad-btn-row > * {
+  pointer-events: auto;
+}
+
+/* ============================================
+   MOBILE HINT TEXT
+   ============================================ */
+
+.ad-mobile-hint {
+  display: none;
+  position: fixed;
+  bottom: 130px;
+  right: 20px;
+  font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: right;
+  pointer-events: none;
+  max-width: 120px;
+}
+
+body.mobile .ad-mobile-hint {
+  display: block;
+}
+
+/* ============================================
+   JOYSTICK STYLING (Optional overlay)
+   The built-in joystick is in left 40% of screen
+   This is just for visual hints
+   ============================================ */
+
+.ad-joystick-hint {
+  display: none;
+  position: fixed;
+  bottom: 80px;
+  left: 60px;
+  width: 100px;
+  height: 100px;
+  border: 2px dashed rgba(123, 44, 191, 0.3);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+body.mobile .ad-joystick-hint.visible {
+  display: block;
+  animation: ad-fade-in 0.3s ease-out;
+}
+
+/* ============================================
+   SPORT-SPECIFIC BUTTON VARIANTS
+   ============================================ */
+
+/* Basketball - Orange accent */
+.ad-action-btn--basketball {
+  background: linear-gradient(135deg, #FF6B00 0%, #FF8C38 100%);
+  border-color: rgba(255, 140, 56, 0.6);
+}
+
+.ad-action-btn--basketball.active {
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.3),
+    0 0 40px rgba(255, 107, 0, 0.7);
+}
+
+/* Football - Green/brown accent */
+.ad-action-btn--football {
+  background: linear-gradient(135deg, #4A7C23 0%, #8B4513 100%);
+  border-color: rgba(139, 69, 19, 0.6);
+}
+
+/* Soccer - Green accent */
+.ad-action-btn--soccer {
+  background: linear-gradient(135deg, #00C853 0%, #1B5E20 100%);
+  border-color: rgba(0, 200, 83, 0.6);
+}
+
+/* Golf - Subtle green */
+.ad-action-btn--golf {
+  background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+  border-color: rgba(46, 125, 50, 0.6);
+}
+
+/* ============================================
+   DESKTOP FALLBACK
+   Hide mobile controls, show instructions
+   ============================================ */
+
+.ad-desktop-hint {
+  display: block;
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  font-family: var(--ad-font-heading, 'Rajdhani', sans-serif);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.5);
+  padding: 8px 14px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+body.mobile .ad-desktop-hint {
+  display: none;
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+/* Smaller phones */
+@media (max-height: 600px) {
+  .ad-mobile-controls {
+    bottom: 20px;
+    right: 15px;
+    gap: 8px;
+  }
+
+  .ad-action-btn {
+    width: 75px;
+    height: 75px;
+  }
+
+  .ad-action-btn__icon {
+    font-size: 26px;
+  }
+
+  .ad-action-btn__label {
+    font-size: 8px;
+  }
+
+  .ad-secondary-btn {
+    width: 50px;
+    height: 50px;
+  }
+
+  .ad-secondary-btn__icon {
+    font-size: 16px;
+  }
+
+  .ad-mobile-hint {
+    bottom: 110px;
+    font-size: 10px;
+  }
+}
+
+/* Tablets - can have larger buttons */
+@media (min-width: 768px) and (pointer: coarse) {
+  .ad-action-btn {
+    width: 100px;
+    height: 100px;
+  }
+
+  .ad-action-btn__icon {
+    font-size: 36px;
+  }
+
+  .ad-action-btn__label {
+    font-size: 11px;
+  }
+
+  .ad-secondary-btn {
+    width: 70px;
+    height: 70px;
+  }
+}
